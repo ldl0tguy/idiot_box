@@ -1,0 +1,745 @@
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = game.CoreGui
+screenGui.IgnoreGuiInset = true
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local window = Instance.new("Frame")
+window.Size = UDim2.new(1, -40, 1, -40)
+window.Position = UDim2.new(0, 20, 0, 20)
+window.BackgroundColor3 = Color3.new(0.02, 0.02, 0.02)
+window.BorderSizePixel = 0
+window.Active = false
+window.Visible = false
+window.Parent = screenGui
+
+local windowShadow = Instance.new("ImageLabel")
+windowShadow.Size = UDim2.new(1, 8, 1, 8)
+windowShadow.Position = UDim2.new(0, -4, 0, -4)
+windowShadow.BackgroundTransparency = 1
+windowShadow.Image = "rbxassetid://6014261993"
+windowShadow.ImageColor3 = Color3.new(0, 0, 0)
+windowShadow.ImageTransparency = 0.5
+windowShadow.ScaleType = Enum.ScaleType.Slice
+windowShadow.SliceCenter = Rect.new(49, 49, 49, 49)
+windowShadow.ZIndex = 0
+windowShadow.Parent = window
+
+local glowBorder = Instance.new("Frame")
+glowBorder.Size = UDim2.new(1, 0, 1, 0)
+glowBorder.Position = UDim2.new(0, 0, 0, 0)
+glowBorder.BackgroundTransparency = 1
+glowBorder.BorderSizePixel = 0
+glowBorder.ZIndex = 2
+glowBorder.Parent = window
+
+local glowStroke = Instance.new("UIStroke")
+glowStroke.Color = Color3.new(1, 1, 1)
+glowStroke.Thickness = 2
+glowStroke.Transparency = 0.3
+glowStroke.Parent = glowBorder
+
+coroutine.wrap(function()
+	local hue = 0
+	while glowStroke and glowStroke.Parent do
+		for i = 0, 1, 0.01 do
+			local color = Color3.fromHSV(hue / 360, 0, 1 - i * 0.5)
+			glowStroke.Color = color
+			glowStroke.Transparency = 0.3 + i * 0.4
+			hue = (hue + 1) % 360
+			task.wait(0.02)
+		end
+		for i = 1, 0, -0.01 do
+			local color = Color3.fromHSV(hue / 360, 0, 1 - i * 0.5)
+			glowStroke.Color = color
+			glowStroke.Transparency = 0.3 + i * 0.4
+			hue = (hue + 1) % 360
+			task.wait(0.02)
+		end
+	end
+end)()
+
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+	ColorSequenceKeypoint.new(0.3, Color3.new(0.6, 0.6, 0.6)),
+	ColorSequenceKeypoint.new(0.7, Color3.new(0.4, 0.4, 0.4)),
+	ColorSequenceKeypoint.new(1, Color3.new(1, 1, 1))
+})
+gradient.Rotation = 135
+gradient.Parent = window
+
+local innerFrame = Instance.new("Frame")
+innerFrame.Size = UDim2.new(1, -6, 1, -6)
+innerFrame.Position = UDim2.new(0, 3, 0, 3)
+innerFrame.BackgroundColor3 = Color3.new(0.04, 0.04, 0.04)
+innerFrame.BorderSizePixel = 0
+innerFrame.ClipsDescendants = true
+innerFrame.Parent = window
+
+local innerGradient = Instance.new("UIGradient")
+innerGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.new(0.08, 0.08, 0.08)),
+	ColorSequenceKeypoint.new(1, Color3.new(0.02, 0.02, 0.02))
+})
+innerGradient.Rotation = -45
+innerGradient.Parent = innerFrame
+
+local topBar = Instance.new("Frame")
+topBar.Size = UDim2.new(1, 0, 0, 55)
+topBar.Position = UDim2.new(0, 0, 0, 0)
+topBar.BackgroundTransparency = 1
+topBar.Parent = innerFrame
+
+local topGradient = Instance.new("UIGradient")
+topGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.new(0.15, 0.15, 0.15)),
+	ColorSequenceKeypoint.new(1, Color3.new(0.04, 0.04, 0.04))
+})
+topGradient.Rotation = 90
+topGradient.Parent = innerFrame
+
+local logo = Instance.new("TextLabel")
+logo.Size = UDim2.new(1, 0, 0, 35)
+logo.Position = UDim2.new(0, 0, 0, 10)
+logo.BackgroundTransparency = 1
+logo.Text = "IDIOT BOX"
+logo.TextColor3 = Color3.new(1, 1, 1)
+logo.Font = Enum.Font.SourceSansBold
+logo.TextSize = 32
+logo.TextXAlignment = Enum.TextXAlignment.Center
+logo.TextStrokeTransparency = 0.7
+logo.TextStrokeColor3 = Color3.new(0.3, 0.3, 0.3)
+logo.ZIndex = 3
+logo.Parent = topBar
+
+coroutine.wrap(function()
+	local direction = 1
+	local value = 0
+	while logo and logo.Parent do
+		value = value + 0.01 * direction
+		if value >= 1 then
+			direction = -1
+		elseif value <= 0 then
+			direction = 1
+		end
+		logo.TextColor3 = Color3.new(1 - value, 1 - value, 1 - value)
+		task.wait(0.02)
+	end
+end)()
+
+local logoGlow = Instance.new("Frame")
+logoGlow.Size = UDim2.new(0, 120, 0, 2)
+logoGlow.Position = UDim2.new(0.5, -60, 0, 48)
+logoGlow.BackgroundColor3 = Color3.new(1, 1, 1)
+logoGlow.BorderSizePixel = 0
+logoGlow.BackgroundTransparency = 0.5
+logoGlow.ZIndex = 3
+logoGlow.Parent = topBar
+
+coroutine.wrap(function()
+	while logoGlow and logoGlow.Parent do
+		for i = 0, 1, 0.02 do
+			logoGlow.BackgroundTransparency = 0.5 + i * 0.3
+			task.wait(0.02)
+		end
+		for i = 1, 0, -0.02 do
+			logoGlow.BackgroundTransparency = 0.5 + i * 0.3
+			task.wait(0.02)
+		end
+	end
+end)()
+
+local lineTop = Instance.new("Frame")
+lineTop.Size = UDim2.new(1, -20, 0, 1)
+lineTop.Position = UDim2.new(0, 10, 0, 55)
+lineTop.BackgroundColor3 = Color3.new(0.5, 0.5, 0.5)
+lineTop.BorderSizePixel = 0
+lineTop.Parent = innerFrame
+
+local lineTopGlow = Instance.new("Frame")
+lineTopGlow.Size = UDim2.new(0.3, 0, 0, 1)
+lineTopGlow.Position = UDim2.new(0.35, 0, 0, 55)
+lineTopGlow.BackgroundColor3 = Color3.new(1, 1, 1)
+lineTopGlow.BorderSizePixel = 0
+lineTopGlow.Parent = innerFrame
+
+local minimizeBtn = Instance.new("TextButton")
+minimizeBtn.Size = UDim2.new(0, 40, 0, 40)
+minimizeBtn.Position = UDim2.new(1, -45, 0, 8)
+minimizeBtn.BackgroundColor3 = Color3.new(0.1, 0.1, 0.1)
+minimizeBtn.BorderSizePixel = 0
+minimizeBtn.Text = "—"
+minimizeBtn.TextColor3 = Color3.new(1, 1, 1)
+minimizeBtn.Font = Enum.Font.SourceSansBold
+minimizeBtn.TextSize = 22
+minimizeBtn.ZIndex = 3
+minimizeBtn.Parent = innerFrame
+
+local minimizeCorner = Instance.new("UICorner")
+minimizeCorner.CornerRadius = UDim.new(0, 6)
+minimizeCorner.Parent = minimizeBtn
+
+local minimizeStroke = Instance.new("UIStroke")
+minimizeStroke.Color = Color3.new(0.8, 0.8, 0.8)
+minimizeStroke.Thickness = 1
+minimizeStroke.Transparency = 0.5
+minimizeStroke.Parent = minimizeBtn
+
+minimizeBtn.MouseEnter:Connect(function()
+	TweenService:Create(minimizeBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.new(0.2, 0.2, 0.2)}):Play()
+end)
+
+minimizeBtn.MouseLeave:Connect(function()
+	TweenService:Create(minimizeBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.new(0.1, 0.1, 0.1)}):Play()
+end)
+
+local openBtn = Instance.new("TextButton")
+openBtn.Size = UDim2.new(0, 50, 0, 50)
+openBtn.Position = UDim2.new(0, 10, 0.5, -25)
+openBtn.BackgroundColor3 = Color3.new(0.02, 0.02, 0.02)
+openBtn.BorderSizePixel = 0
+openBtn.Text = ""
+openBtn.Parent = screenGui
+
+local openShadow = Instance.new("ImageLabel")
+openShadow.Size = UDim2.new(1, 6, 1, 6)
+openShadow.Position = UDim2.new(0, -3, 0, -3)
+openShadow.BackgroundTransparency = 1
+openShadow.Image = "rbxassetid://6014261993"
+openShadow.ImageColor3 = Color3.new(0, 0, 0)
+openShadow.ImageTransparency = 0.5
+openShadow.ScaleType = Enum.ScaleType.Slice
+openShadow.SliceCenter = Rect.new(49, 49, 49, 49)
+openShadow.ZIndex = 0
+openShadow.Parent = openBtn
+
+local openGradient = Instance.new("UIGradient")
+openGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+	ColorSequenceKeypoint.new(0.5, Color3.new(0.5, 0.5, 0.5)),
+	ColorSequenceKeypoint.new(1, Color3.new(1, 1, 1))
+})
+openGradient.Rotation = 45
+openGradient.Parent = openBtn
+
+local openInner = Instance.new("Frame")
+openInner.Size = UDim2.new(1, -6, 1, -6)
+openInner.Position = UDim2.new(0, 3, 0, 3)
+openInner.BackgroundColor3 = Color3.new(0.04, 0.04, 0.04)
+openInner.BorderSizePixel = 0
+openInner.Parent = openBtn
+
+local openCorner = Instance.new("UICorner")
+openCorner.CornerRadius = UDim.new(0, 8)
+openCorner.Parent = openInner
+
+local openText = Instance.new("TextButton")
+openText.Size = UDim2.new(1, 0, 1, 0)
+openText.BackgroundTransparency = 1
+openText.Text = "+"
+openText.TextColor3 = Color3.new(1, 1, 1)
+openText.Font = Enum.Font.SourceSansBold
+openText.TextSize = 36
+openText.Parent = openInner
+
+local mainContent = Instance.new("Frame")
+mainContent.Size = UDim2.new(1, -20, 1, -165)
+mainContent.Position = UDim2.new(0, 10, 0, 65)
+mainContent.BackgroundTransparency = 1
+mainContent.BorderSizePixel = 0
+mainContent.Parent = innerFrame
+
+local scrollFrame = Instance.new("ScrollingFrame")
+scrollFrame.Size = UDim2.new(1, 0, 1, 0)
+scrollFrame.Position = UDim2.new(0, 0, 0, 0)
+scrollFrame.BackgroundTransparency = 1
+scrollFrame.BorderSizePixel = 0
+scrollFrame.ScrollBarThickness = 3
+scrollFrame.ScrollBarImageColor3 = Color3.new(0.8, 0.8, 0.8)
+scrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+scrollFrame.Parent = mainContent
+
+local listLayout = Instance.new("UIListLayout")
+listLayout.Padding = UDim.new(0, 8)
+listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+listLayout.Parent = scrollFrame
+
+listLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	scrollFrame.CanvasSize = UDim2.new(0, 0, 0, listLayout.AbsoluteContentSize.Y + 10)
+end)
+
+local slidersSection = Instance.new("TextLabel")
+slidersSection.Size = UDim2.new(1, 0, 0, 22)
+slidersSection.BackgroundTransparency = 1
+slidersSection.Text = "━━━━━  ПОЛЗУНКИ  ━━━━━"
+slidersSection.TextColor3 = Color3.new(0.85, 0.85, 0.85)
+slidersSection.Font = Enum.Font.SourceSansBold
+slidersSection.TextSize = 14
+slidersSection.TextXAlignment = Enum.TextXAlignment.Center
+slidersSection.LayoutOrder = 1
+slidersSection.Parent = scrollFrame
+
+local slidersContainer = Instance.new("Frame")
+slidersContainer.Size = UDim2.new(1, 0, 0, 105)
+slidersContainer.BackgroundTransparency = 1
+slidersContainer.BorderSizePixel = 0
+slidersContainer.LayoutOrder = 2
+slidersContainer.Parent = scrollFrame
+
+local divider = Instance.new("Frame")
+divider.Size = UDim2.new(1, -20, 0, 1)
+divider.BackgroundColor3 = Color3.new(0.4, 0.4, 0.4)
+divider.BorderSizePixel = 0
+divider.LayoutOrder = 3
+divider.Parent = scrollFrame
+
+local actionsSection = Instance.new("TextLabel")
+actionsSection.Size = UDim2.new(1, 0, 0, 22)
+actionsSection.BackgroundTransparency = 1
+actionsSection.Text = "━━━━━  ДЕЙСТВИЯ  ━━━━━"
+actionsSection.TextColor3 = Color3.new(0.85, 0.85, 0.85)
+actionsSection.Font = Enum.Font.SourceSansBold
+actionsSection.TextSize = 14
+actionsSection.TextXAlignment = Enum.TextXAlignment.Center
+actionsSection.LayoutOrder = 4
+actionsSection.Parent = scrollFrame
+
+local buttonsContainer = Instance.new("Frame")
+buttonsContainer.Size = UDim2.new(1, 0, 0, 0)
+buttonsContainer.BackgroundTransparency = 1
+buttonsContainer.BorderSizePixel = 0
+buttonsContainer.LayoutOrder = 5
+buttonsContainer.Parent = scrollFrame
+
+local gridLayout = Instance.new("UIGridLayout")
+gridLayout.CellSize = UDim2.new(0, 95, 0, 42)
+gridLayout.CellPadding = UDim2.new(0, 8, 0, 6)
+gridLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+gridLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
+gridLayout.Parent = buttonsContainer
+
+gridLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	buttonsContainer.Size = UDim2.new(1, 0, 0, gridLayout.AbsoluteContentSize.Y + 5)
+end)
+
+local infoTitle = Instance.new("TextLabel")
+infoTitle.Size = UDim2.new(1, -20, 0, 20)
+infoTitle.Position = UDim2.new(0, 10, 1, -95)
+infoTitle.BackgroundTransparency = 1
+infoTitle.Text = "━━━━━  ИНФОРМАЦИЯ  ━━━━━"
+infoTitle.TextColor3 = Color3.new(0.7, 0.7, 0.7)
+infoTitle.Font = Enum.Font.SourceSansBold
+infoTitle.TextSize = 13
+infoTitle.TextXAlignment = Enum.TextXAlignment.Center
+infoTitle.Parent = innerFrame
+
+local infoPanel = Instance.new("Frame")
+infoPanel.Size = UDim2.new(1, -20, 0, 45)
+infoPanel.Position = UDim2.new(0, 10, 1, -75)
+infoPanel.BackgroundColor3 = Color3.new(0.06, 0.06, 0.06)
+infoPanel.BorderSizePixel = 0
+infoPanel.Parent = innerFrame
+
+local infoCorner = Instance.new("UICorner")
+infoCorner.CornerRadius = UDim.new(0, 6)
+infoCorner.Parent = infoPanel
+
+local infoStroke = Instance.new("UIStroke")
+infoStroke.Color = Color3.new(0.8, 0.8, 0.8)
+infoStroke.Thickness = 1
+infoStroke.Transparency = 0.7
+infoStroke.Parent = infoPanel
+
+local infoLayout = Instance.new("UIListLayout")
+infoLayout.FillDirection = Enum.FillDirection.Horizontal
+infoLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+infoLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+infoLayout.Padding = UDim.new(0, 20)
+infoLayout.Parent = infoPanel
+
+local playersLabel = Instance.new("TextLabel")
+playersLabel.Size = UDim2.new(0, 90, 1, 0)
+playersLabel.BackgroundTransparency = 1
+playersLabel.Text = "👥 0"
+playersLabel.TextColor3 = Color3.new(1, 1, 1)
+playersLabel.Font = Enum.Font.SourceSansBold
+playersLabel.TextSize = 16
+playersLabel.TextStrokeTransparency = 0.8
+playersLabel.TextStrokeColor3 = Color3.new(0.3, 0.3, 0.3)
+playersLabel.Parent = infoPanel
+
+local coordsLabel = Instance.new("TextLabel")
+coordsLabel.Size = UDim2.new(0, 160, 1, 0)
+coordsLabel.BackgroundTransparency = 1
+coordsLabel.Text = "📍 0, 0, 0"
+coordsLabel.TextColor3 = Color3.new(1, 1, 1)
+coordsLabel.Font = Enum.Font.SourceSansBold
+coordsLabel.TextSize = 16
+coordsLabel.TextStrokeTransparency = 0.8
+coordsLabel.TextStrokeColor3 = Color3.new(0.3, 0.3, 0.3)
+coordsLabel.Parent = infoPanel
+
+local timerLabel = Instance.new("TextLabel")
+timerLabel.Size = UDim2.new(0, 90, 1, 0)
+timerLabel.BackgroundTransparency = 1
+timerLabel.Text = "⏱️ 00:00"
+timerLabel.TextColor3 = Color3.new(1, 1, 1)
+timerLabel.Font = Enum.Font.SourceSansBold
+timerLabel.TextSize = 16
+timerLabel.TextStrokeTransparency = 0.8
+timerLabel.TextStrokeColor3 = Color3.new(0.3, 0.3, 0.3)
+timerLabel.Parent = infoPanel
+
+local disclaimerLabel = Instance.new("TextLabel")
+disclaimerLabel.Size = UDim2.new(1, -20, 0, 20)
+disclaimerLabel.Position = UDim2.new(0, 10, 1, -30)
+disclaimerLabel.BackgroundTransparency = 1
+disclaimerLabel.Text = "Некоторые скрипты могут не работать, ну сорян чё сказать) Главное что бы хоть чё то работало хотя бы"
+disclaimerLabel.TextColor3 = Color3.new(0.5, 0.5, 0.5)
+disclaimerLabel.Font = Enum.Font.SourceSansItalic
+disclaimerLabel.TextSize = 11
+disclaimerLabel.TextXAlignment = Enum.TextXAlignment.Center
+disclaimerLabel.TextWrapped = true
+disclaimerLabel.Parent = innerFrame
+
+local authorLabel = Instance.new("TextLabel")
+authorLabel.Size = UDim2.new(0, 160, 0, 25)
+authorLabel.Position = UDim2.new(1, -170, 1, -55)
+authorLabel.BackgroundTransparency = 1
+authorLabel.Text = "By: LeWcHiK_PlAy"
+authorLabel.TextColor3 = Color3.new(0.6, 0.6, 0.6)
+authorLabel.Font = Enum.Font.SourceSansItalic
+authorLabel.TextSize = 14
+authorLabel.TextXAlignment = Enum.TextXAlignment.Right
+authorLabel.TextStrokeTransparency = 0.7
+authorLabel.TextStrokeColor3 = Color3.new(0.2, 0.2, 0.2)
+authorLabel.ZIndex = 3
+authorLabel.Parent = innerFrame
+
+local startTime = tick()
+
+local function updateInfo()
+	playersLabel.Text = "👥 " .. #Players:GetPlayers()
+	if Character and Character:FindFirstChild("HumanoidRootPart") then
+		local pos = Character.HumanoidRootPart.Position
+		coordsLabel.Text = "📍 " .. math.floor(pos.X) .. ", " .. math.floor(pos.Y) .. ", " .. math.floor(pos.Z)
+	end
+	local elapsed = tick() - startTime
+	timerLabel.Text = "⏱️ " .. string.format("%02d:%02d", math.floor(elapsed / 60), math.floor(elapsed % 60))
+end
+
+RunService.Heartbeat:Connect(updateInfo)
+
+local function createSlider(name, minVal, maxVal, defaultVal, yPos, callback)
+	local container = Instance.new("Frame")
+	container.Size = UDim2.new(1, -10, 0, 48)
+	container.Position = UDim2.new(0, 5, 0, yPos)
+	container.BackgroundTransparency = 1
+	container.Parent = slidersContainer
+	
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, 0, 0, 20)
+	label.BackgroundTransparency = 1
+	label.Text = name .. ": " .. defaultVal
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.Font = Enum.Font.SourceSansBold
+	label.TextSize = 15
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextStrokeTransparency = 0.8
+	label.TextStrokeColor3 = Color3.new(0.3, 0.3, 0.3)
+	label.Parent = container
+	
+	local slider = Instance.new("Frame")
+	slider.Size = UDim2.new(1, 0, 0, 6)
+	slider.Position = UDim2.new(0, 0, 0, 24)
+	slider.BackgroundColor3 = Color3.new(0.15, 0.15, 0.15)
+	slider.BorderSizePixel = 0
+	slider.Parent = container
+	
+	local sliderCorner = Instance.new("UICorner")
+	sliderCorner.CornerRadius = UDim.new(0, 3)
+	sliderCorner.Parent = slider
+	
+	local sliderStroke = Instance.new("UIStroke")
+	sliderStroke.Color = Color3.new(0.8, 0.8, 0.8)
+	sliderStroke.Thickness = 1
+	sliderStroke.Transparency = 0.5
+	sliderStroke.Parent = slider
+	
+	local fill = Instance.new("Frame")
+	fill.Size = UDim2.new((defaultVal - minVal) / (maxVal - minVal), 0, 1, 0)
+	fill.BackgroundColor3 = Color3.new(1, 1, 1)
+	fill.BorderSizePixel = 0
+	fill.Parent = slider
+	
+	local fillCorner = Instance.new("UICorner")
+	fillCorner.CornerRadius = UDim.new(0, 3)
+	fillCorner.Parent = fill
+	
+	local knob = Instance.new("TextButton")
+	knob.Size = UDim2.new(0, 18, 0, 18)
+	knob.Position = UDim2.new((defaultVal - minVal) / (maxVal - minVal), -9, 0.5, -9)
+	knob.BackgroundColor3 = Color3.new(1, 1, 1)
+	knob.BorderSizePixel = 0
+	knob.Text = ""
+	knob.ZIndex = 2
+	knob.Parent = slider
+	
+	local knobCorner = Instance.new("UICorner")
+	knobCorner.CornerRadius = UDim.new(0, 9)
+	knobCorner.Parent = knob
+	
+	local knobStroke = Instance.new("UIStroke")
+	knobStroke.Color = Color3.new(0.5, 0.5, 0.5)
+	knobStroke.Thickness = 1
+	knobStroke.Parent = knob
+	
+	local dragging = false
+	
+	local function update(value)
+		value = math.clamp(value, minVal, maxVal)
+		local percent = (value - minVal) / (maxVal - minVal)
+		fill.Size = UDim2.new(percent, 0, 1, 0)
+		knob.Position = UDim2.new(percent, -9, 0.5, -9)
+		label.Text = name .. ": " .. string.format("%.1f", value)
+		callback(value)
+	end
+	
+	knob.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			TweenService:Create(knob, TweenInfo.new(0.1), {Size = UDim2.new(0, 22, 0, 22)}):Play()
+		end
+	end)
+	
+	knob.InputChanged:Connect(function(input)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			local relativeX = input.Position.X - slider.AbsolutePosition.X
+			local percent = math.clamp(relativeX / slider.AbsoluteSize.X, 0, 1)
+			update(minVal + percent * (maxVal - minVal))
+		end
+	end)
+	
+	slider.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			local relativeX = input.Position.X - slider.AbsolutePosition.X
+			local percent = math.clamp(relativeX / slider.AbsoluteSize.X, 0, 1)
+			update(minVal + percent * (maxVal - minVal))
+			dragging = true
+			TweenService:Create(knob, TweenInfo.new(0.1), {Size = UDim2.new(0, 22, 0, 22)}):Play()
+		end
+	end)
+	
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+			TweenService:Create(knob, TweenInfo.new(0.1), {Size = UDim2.new(0, 18, 0, 18)}):Play()
+		end
+	end)
+	
+	return update
+end
+
+local function createButton(name, callback)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 1, 0)
+	btn.BackgroundColor3 = Color3.new(0.08, 0.08, 0.08)
+	btn.BorderSizePixel = 0
+	btn.Text = name
+	btn.TextColor3 = Color3.new(1, 1, 1)
+	btn.Font = Enum.Font.SourceSansBold
+	btn.TextSize = 12
+	btn.TextWrapped = true
+	btn.TextStrokeTransparency = 0.8
+	btn.TextStrokeColor3 = Color3.new(0.3, 0.3, 0.3)
+	btn.Parent = buttonsContainer
+	btn.MouseButton1Click:Connect(callback)
+	
+	local btnCorner = Instance.new("UICorner")
+	btnCorner.CornerRadius = UDim.new(0, 4)
+	btnCorner.Parent = btn
+	
+	local btnStroke = Instance.new("UIStroke")
+	btnStroke.Color = Color3.new(0.8, 0.8, 0.8)
+	btnStroke.Thickness = 1
+	btnStroke.Transparency = 0.7
+	btnStroke.Parent = btn
+	
+	local accent = Instance.new("Frame")
+	accent.Size = UDim2.new(1, 0, 0, 2)
+	accent.BackgroundColor3 = Color3.new(1, 1, 1)
+	accent.BorderSizePixel = 0
+	accent.Parent = btn
+	
+	btn.MouseEnter:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.new(0.15, 0.15, 0.15)}):Play()
+		TweenService:Create(btnStroke, TweenInfo.new(0.15), {Transparency = 0.3}):Play()
+	end)
+	
+	btn.MouseLeave:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.new(0.08, 0.08, 0.08)}):Play()
+		TweenService:Create(btnStroke, TweenInfo.new(0.15), {Transparency = 0.7}):Play()
+	end)
+end
+
+local walkSlider = createSlider("СКОРОСТЬ ХОДЬБЫ", 0, 200, 16, 0, function(val)
+	if Humanoid then Humanoid.WalkSpeed = val end
+end)
+
+local jumpSlider = createSlider("СИЛА ПРЫЖКА", 0, 300, 50, 55, function(val)
+	if Humanoid then Humanoid.JumpPower = val end
+end)
+
+slidersContainer.Size = UDim2.new(1, 0, 0, 110)
+
+local collisionEnabled = false
+
+local function updateCollision()
+	for _, player in ipairs(Players:GetPlayers()) do
+		if player ~= LocalPlayer then
+			local char = player.Character
+			if char then
+				for _, part in ipairs(char:GetDescendants()) do
+					if part:IsA("BasePart") then
+						part.CanCollide = collisionEnabled
+					end
+				end
+			end
+		end
+	end
+end
+
+Players.PlayerAdded:Connect(function(player)
+	player.CharacterAdded:Connect(function()
+		task.wait(0.5)
+		updateCollision()
+	end)
+end)
+
+createButton("FLY", function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/XNEOFF/FlyGuiV3/main/FlyGuiV3.txt"))()
+end)
+
+createButton("NOCLIP", function()
+	loadstring(game:HttpGet("https://pastebin.com/raw/2JZWpiKn", true))()
+end)
+
+createButton("INFINITY YIELD", function()
+	loadstring(game:HttpGet('https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source'))()
+end)
+
+createButton("ESP", function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/Yahahahau/Ultimate-Esp-v1/refs/heads/main/Ultimate%20esp%20v1.lua"))()
+end)
+
+createButton("ВКЛ. SHIFT LOCK", function()
+	game:GetService("Players").LocalPlayer.DevEnableMouseLock = true
+end)
+
+createButton("НЕВИДИМОСТЬ", function()
+	loadstring(game:HttpGet('https://pastebin.com/raw/3Rnd9rHf'))()
+end)
+
+createButton("TP WALK", function()
+	loadstring(game:HttpGet("https://pastebin.com/raw/gEVpk1gt"))()
+end)
+
+createButton("FLING", function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/K1LAS1K/Ultimate-Fling-GUI/main/flingscript.lua"))()
+end)
+
+createButton("КОЛЛИЗИЯ", function()
+	collisionEnabled = not collisionEnabled
+	updateCollision()
+end)
+
+createButton("ТП ТУЛ", function()
+	local tool = Instance.new("Tool")
+	tool.Name = "ТпТуул"
+	tool.RequiresHandle = true
+	
+	local handle = Instance.new("Part")
+	handle.Size = Vector3.new(1, 1, 1)
+	handle.BrickColor = BrickColor.new("Black")
+	handle.Anchored = false
+	handle.CanCollide = false
+	handle.Name = "Handle"
+	handle.Parent = tool
+	
+	tool.Activated:Connect(function()
+		local player = Players.LocalPlayer
+		local mouse = player:GetMouse()
+		local targetPosition = mouse.Hit.p
+		player.Character:MoveTo(targetPosition)
+	end)
+	
+	tool.Parent = LocalPlayer.Backpack
+end)
+
+createButton("ТАЧ ФЛИНГ", function()
+	loadstring(game:HttpGet("https://pastebin.com/raw/LgZwZ7ZB", true))()
+end)
+
+createButton("АНТИ ФЛИНГ", function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/sytcal/antifling/main/9999"))()
+end)
+
+createButton("ТЕЛЕПОРТ +50", function()
+	if Character and Character:FindFirstChild("HumanoidRootPart") then
+		Character.HumanoidRootPart.CFrame = Character.HumanoidRootPart.CFrame + Vector3.new(0, 50, 0)
+	end
+end)
+
+createButton("ТЕЛЕПОРТ -50", function()
+	if Character and Character:FindFirstChild("HumanoidRootPart") then
+		Character.HumanoidRootPart.CFrame = Character.HumanoidRootPart.CFrame - Vector3.new(0, 50, 0)
+	end
+end)
+
+createButton("РЕСПАВН", function()
+	if Character and Character:FindFirstChild("Humanoid") then
+		Character:BreakJoints()
+	end
+end)
+
+createButton("СБРОС СКОРОСТИ", function()
+	walkSlider(16)
+	jumpSlider(50)
+end)
+
+createButton("МАКС. СКОРОСТЬ", function()
+	walkSlider(200)
+	jumpSlider(300)
+end)
+
+minimizeBtn.MouseButton1Click:Connect(function()
+	window.Visible = false
+	openBtn.Visible = true
+end)
+
+openText.MouseButton1Click:Connect(function()
+	window.Visible = true
+	openBtn.Visible = false
+end)
+
+openBtn.MouseButton1Click:Connect(function()
+	window.Visible = true
+	openBtn.Visible = false
+end)
+
+LocalPlayer.CharacterAdded:Connect(function(char)
+	Character = char
+	Humanoid = char:WaitForChild("Humanoid")
+	if walkSlider then walkSlider(Humanoid.WalkSpeed) end
+	if jumpSlider then jumpSlider(Humanoid.JumpPower) end
+end)
